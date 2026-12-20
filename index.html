@@ -1,72 +1,354 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>GoldDrop Xmas Miner</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GoldDrop Xmas</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    body { margin:0; font-family:system-ui,sans-serif; background:#0b0d14; color:#fff; text-align:center; padding:16px; }
-    .card { max-width:420px; margin:0 auto; background:#141927; border:1px solid #273049; border-radius:18px; padding:18px; }
-    .bal { display:flex; justify-content:space-between; background:#0e121d; padding:12px 14px; border-radius:12px; margin-bottom:16px; }
-    .core { width:160px; height:160px; margin:12px auto; border-radius:50%; background:radial-gradient(circle at 30% 30%, #ffe27a, #b8860b 65%, #3d2a00); display:flex; align-items:center; justify-content:center; font-size:48px; box-shadow:0 0 30px rgba(255,210,77,.25); }
-    .num { font-size:28px; font-weight:800; color:#ffd447; margin-top:10px; }
-    .rate { color:#9fb0d0; font-size:13px; margin-bottom:16px; }
-    .row { display:flex; gap:10px; }
-    button { flex:1; border:0; border-radius:12px; padding:13px; font-size:15px; font-weight:700; cursor:pointer; }
-    .claim { background:#ffd447; color:#111; }
-    .boost { background:#2358ff; color:#fff; }
-    .nav { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:16px; font-size:12px; color:#9fb0d0; }
-    .nav div { background:#0e121d; padding:8px 4px; border-radius:10px; }
+    :root {
+      --bg-1: #090e1e;
+      --bg-2: #111834;
+      --aurora: rgba(56, 189, 248, 0.16);
+      --card: #161f3f;
+      --card-2: #202c59;
+      --accent: #6d5dfc;
+      --accent-2: #f5b942;
+      --ok: #22c55e;
+      --text: #f3f6ff;
+      --muted: #9aa6cc;
+      --line: rgba(255, 255, 255, 0.08);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 18% 0%, var(--aurora), transparent 45%),
+        radial-gradient(circle at 88% 12%, rgba(168, 85, 247, 0.15), transparent 42%),
+        linear-gradient(180deg, var(--bg-2) 0%, var(--bg-1) 100%);
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px;
+      background: rgba(9, 14, 30, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; letter-spacing: 0.3px; }
+    .brand-badge {
+      padding: 3px 8px; border-radius: 999px; font-size: 11px;
+      background: linear-gradient(90deg, #f5b942, #fb7185); color: #090e1e; font-weight: 900;
+    }
+    .pills { display: flex; align-items: center; gap: 6px; }
+    .pill {
+      background: var(--card); border: 1px solid var(--line); border-radius: 999px;
+      padding: 6px 10px; font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 5px;
+    }
+    .btn-top {
+      background: linear-gradient(135deg, var(--accent), #8b5cf6);
+      color: #fff; border: 0; border-radius: 999px; padding: 7px 12px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .live-strip {
+      display: flex; gap: 8px; overflow-x: auto; padding: 10px 12px 2px;
+      scrollbar-width: none;
+    }
+    .live-strip::-webkit-scrollbar { display: none; }
+    .live-item {
+      flex: 0 0 auto; display: flex; align-items: center; gap: 8px;
+      background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+      padding: 7px 11px; font-size: 12px;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); display: inline-block; }
+    .section-title { padding: 12px 14px 8px; font-size: 17px; font-weight: 800; }
+    .grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 0 12px;
+    }
+    .game-card {
+      position: relative; border-radius: 18px; overflow: hidden;
+      min-height: 132px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between;
+      background: linear-gradient(145deg, #253063, #121834);
+      border: 1px solid var(--line); cursor: pointer; text-align: left; color: var(--text);
+    }
+    .game-card .tag {
+      align-self: flex-start; background: rgba(9, 14, 30, 0.75);
+      border-radius: 999px; padding: 3px 8px; font-size: 11px; font-weight: 600;
+    }
+    .game-card .name { font-size: 16px; font-weight: 800; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+    .screen { display: none; padding: 12px; }
+    .screen.active { display: block; }
+    .panel {
+      background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+      padding: 14px; margin-bottom: 12px;
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--line);
+      border-radius: 12px; padding: 10px 12px; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .btn.primary { background: linear-gradient(135deg, var(--accent), #8b5cf6); border: 0; width: 100%; padding: 13px; font-size: 15px; }
+    .btn.active { outline: 2px solid var(--accent-2); }
+    .mult-big { font-size: 42px; font-weight: 900; text-align: center; color: var(--accent-2); margin: 10px 0; }
+    .symbols-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0;
+    }
+    .sym-cell {
+      background: var(--bg-1); border: 1px solid var(--line); border-radius: 14px;
+      height: 76px; display: flex; align-items: center; justify-content: center; font-size: 32px;
+    }
+    .nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      background: rgba(12, 18, 39, 0.96); backdrop-filter: blur(14px);
+      border-top: 1px solid var(--line); padding: 8px 6px 12px;
+    }
+    .nav button {
+      background: transparent; border: 0; color: var(--muted); font-weight: 700; font-size: 12px;
+      padding: 6px 4px; border-radius: 12px; cursor: pointer;
+    }
+    .nav button.active { color: #fff; background: rgba(109, 93, 252, 0.25); }
+    .muted { color: var(--muted); font-size: 13px; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="bal">
-      <div>⭐ Звёзды: <b id="stars">20</b></div>
-      <div>🪙 GOLD: <b id="gold">100</b></div>
+  <div class="topbar">
+    <div class="brand">
+      <button id="backBtn" class="btn" style="display:none;padding:5px 9px;" onclick="openGame(null)">←</button>
+      <span>GoldDrop</span>
+      <span class="brand-badge">XMAS</span>
     </div>
-    <div class="core">🎄</div>
-    <div class="num" id="mined">0.0000</div>
-    <div class="rate">Скорость: <span id="rate">1.0</span> GOLD/сек</div>
-    <div class="row">
-      <button class="claim" onclick="claim()">Забрать</button>
-      <button class="boost" onclick="boost()">Буст (10 ⭐)</button>
-    </div>
-    <div class="nav">
-      <div onclick="sendAction('road')">🛣️ Дорога</div>
-      <div onclick="sendAction('rubup')">🎡 RubUp</div>
-      <div onclick="sendAction('gifts')">🎁 Подарки</div>
-      <div onclick="sendAction('market')">🏪 Рынок</div>
+    <div class="pills">
+      <div class="pill"><span class="dot"></span><span id="onlineCount">4 780</span></div>
+      <div class="pill">⭐ <span id="balStars">0</span></div>
+      <button class="btn-top" onclick="switchTab('bonuses')">Бонусы</button>
     </div>
   </div>
+
+  <div id="homeScreen" class="screen active">
+    <div class="live-strip" id="liveStrip"></div>
+    <div class="section-title">❄️ Игры GoldDrop Xmas</div>
+    <div class="grid" id="gamesGrid"></div>
+  </div>
+
+  <div id="gameScreen" class="screen">
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 id="gameTitle" style="margin:0;">Игра</h3>
+        <span class="muted" id="gameOnline"></span>
+      </div>
+      <p class="muted" id="gameDesc"></p>
+
+      <div id="arenaVisual" class="mult-big">×1.00</div>
+      <div id="symbolsBox" class="symbols-grid" style="display:none;"></div>
+
+      <div class="row" style="margin-bottom:10px;">
+        <button class="btn active" id="curGold" onclick="setCur('gold')">GOLD</button>
+        <button class="btn" id="curStars" onclick="setCur('stars')">⭐</button>
+        <button class="btn" onclick="setBet(10)">10</button>
+        <button class="btn" onclick="setBet(50)">50</button>
+        <button class="btn" onclick="setBet(100)">100</button>
+        <span class="muted">Ставка: <b id="betVal">10</b></span>
+      </div>
+
+      <button class="btn primary" onclick="playRound()">Запустить раунд</button>
+      <div id="gameLog" class="muted" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <div id="casesScreen" class="screen">
+    <div class="panel">
+      <h3 style="margin-top:0;">🎁 Зимние кейсы GoldDrop</h3>
+      <p class="muted">Открывай кейсы за GOLD или ⭐ и отправляй призы в бот.</p>
+      <div class="row">
+        <button class="btn" onclick="openCase('Снежный', 25)">Снежный (25)</button>
+        <button class="btn" onclick="openCase('Золотой', 100)">Золотой (100)</button>
+        <button class="btn" onclick="openCase('VIP Xmas', 250)">VIP Xmas (250)</button>
+      </div>
+      <div id="caseResult" style="margin-top:12px;font-weight:700;"></div>
+    </div>
+  </div>
+
+  <div id="tasksScreen" class="screen">
+    <div class="panel">
+      <h3 style="margin-top:0;">📋 Задания GoldDrop Xmas</h3>
+      <p class="muted">Выполняй активности и забирай награды в балансе.</p>
+      <button class="btn primary" onclick="claimTask(50)">Забрать +50 GOLD за вход</button>
+      <div id="taskMsg" class="muted" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <div id="bonusesScreen" class="screen">
+    <div class="panel">
+      <h3 style="margin-top:0;">🎄 Адвент и бонусы</h3>
+      <p class="muted">Баланс GOLD: <b id="balGold">1000</b> · Баланс ⭐: <b id="balStars2">0</b></p>
+      <button class="btn primary" onclick="sendToBot()">Отправить результат в @Goldendropp_bot</button>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <button class="active" data-tab="home" onclick="switchTab('home')">Игры</button>
+    <button data-tab="cases" onclick="switchTab('cases')">Кейсы</button>
+    <button data-tab="tasks" onclick="switchTab('tasks')">Задания</button>
+    <button data-tab="bonuses" onclick="switchTab('bonuses')">Бонусы</button>
+  </nav>
+
   <script>
-    const tg = window.Telegram?.WebApp;
-    if (tg) { tg.expand(); }
-    let stars = 20, gold = 100, mined = 0, rate = 1.0;
-    setInterval(() => {
-      mined += rate * 0.2;
-      document.getElementById('mined').textContent = mined.toFixed(4);
-    }, 200);
-    function render() {
-      document.getElementById('stars').textContent = stars;
-      document.getElementById('gold').textContent = gold;
-      document.getElementById('rate').textContent = rate.toFixed(1);
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    const state = {
+      gold: 1000,
+      stars: 0,
+      bet: 10,
+      cur: 'gold',
+      currentGame: null
+    };
+
+    const GAMES = [
+      { id: 'upgrade', name: 'Апгрейд', online: 960, desc: 'Шанс улучшить подарок или множитель.', mode: 'mult' },
+      { id: 'cow', name: 'Коровка', online: 516, desc: 'Зимний забег по полосам с множителями.', mode: 'mult' },
+      { id: 'rocket', name: 'Ракетка', online: 199, desc: 'Полёт к звёздам — успей забрать икс.', mode: 'mult' },
+      { id: 'pvp', name: 'Кейсы PvP', online: 2658, desc: 'Дуэль сундуков на общий банк.', mode: 'bank' },
+      { id: 'storm', name: 'Шторм', online: 24, desc: 'Кристальный разряд до высоких иксов.', mode: 'mult' },
+      { id: 'flight', name: 'Рейс', online: 215, desc: 'Посадка на воду и зимние трофеи.', mode: 'mult' },
+      { id: 'mansion', name: 'Особняк', online: 42, desc: 'Ночной выбор дверей с сюрпризами.', mode: 'grid' },
+      { id: 'mines', name: 'Мины', online: 63, desc: 'Открывай кристаллы и обходи ловушки.', mode: 'grid' },
+      { id: 'blackjack', name: 'Блэкджек', online: 23, desc: 'Карточный стол GoldDrop Xmas.', mode: 'mult' },
+      { id: 'plinko', name: 'Plinko', online: 28, desc: 'Спуск шарика по зимней пирамиде.', mode: 'mult' },
+      { id: 'merge', name: 'Gift Merge', online: 66, desc: 'Слияние шаров и подарков.', mode: 'grid' },
+      { id: 'slots', name: 'Слоты 3×3', online: 84, desc: 'Новогодние символы на сетке.', mode: 'grid' }
+    ];
+
+    const SYMS = ['❄️', '🎄', '🎁', '⭐', '🔔', '💎', '👑', '🦊'];
+
+    function renderBalances() {
+      document.getElementById('balGold').textContent = state.gold;
+      document.getElementById('balStars').textContent = state.stars;
+      document.getElementById('balStars2').textContent = state.stars;
+      document.getElementById('betVal').textContent = state.bet;
     }
-    function claim() {
-      const add = Math.floor(mined);
-      if (add <= 0) return;
-      gold += add; mined -= add; render();
-      tg?.sendData(JSON.stringify({ type: 'claim', gold: add }));
+
+    function renderLive() {
+      const strip = document.getElementById('liveStrip');
+      const names = ['Arctis', 'Frosty', 'Noel', 'Kira', 'Vega'];
+      strip.innerHTML = names.map((n, i) => `
+        <div class="live-item">
+          <span class="dot"></span>
+          <b>${n}</b>
+          <span style="color:#f5b942;">+${(i + 1) * 140} GOLD</span>
+        </div>
+      `).join('');
     }
-    function boost() {
-      if (stars < 10) return;
-      stars -= 10; rate += 0.5; render();
-      tg?.sendData(JSON.stringify({ type: 'boost', stars_spent: 10, rate }));
+
+    function renderGames() {
+      const grid = document.getElementById('gamesGrid');
+      grid.innerHTML = GAMES.map(g => `
+        <button class="game-card" onclick="openGame('${g.id}')">
+          <span class="tag"><span class="dot"></span> ${g.online} играют</span>
+          <span class="name">${g.name}</span>
+        </button>
+      `).join('');
     }
-    function sendAction(action) {
-      tg?.sendData(JSON.stringify({ type: 'nav', action }));
+
+    function switchTab(tab) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.getElementById('backBtn').style.display = 'none';
+      state.currentGame = null;
+      const map = { home: 'homeScreen', cases: 'casesScreen', tasks: 'tasksScreen', bonuses: 'bonusesScreen' };
+      document.getElementById(map[tab]).classList.add('active');
     }
+
+    function openGame(id) {
+      if (!id) { switchTab('home'); return; }
+      const g = GAMES.find(x => x.id === id);
+      state.currentGame = g;
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('gameScreen').classList.add('active');
+      document.getElementById('backBtn').style.display = 'inline-block';
+      document.getElementById('gameTitle').textContent = g.name;
+      document.getElementById('gameOnline').textContent = `${g.online} играют`;
+      document.getElementById('gameDesc').textContent = g.desc;
+      document.getElementById('arenaVisual').textContent = '×1.00';
+      document.getElementById('gameLog').textContent = '';
+      const box = document.getElementById('symbolsBox');
+      box.style.display = g.mode === 'grid' ? 'grid' : 'none';
+      if (g.mode === 'grid') {
+        box.innerHTML = Array.from({ length: 9 }, () => `<div class="sym-cell">❄️</div>`).join('');
+      }
+    }
+
+    function setCur(c) {
+      state.cur = c;
+      document.getElementById('curGold').classList.toggle('active', c === 'gold');
+      document.getElementById('curStars').classList.toggle('active', c === 'stars');
+    }
+
+    function setBet(v) { state.bet = v; renderBalances(); }
+
+    function playRound() {
+      const g = state.currentGame;
+      if (!g) return;
+      const pool = state.cur === 'gold' ? state.gold : state.stars;
+      if (pool < state.bet) {
+        document.getElementById('gameLog').textContent = 'Недостаточно средств на выбранном балансе.';
+        return;
+      }
+      if (state.cur === 'gold') state.gold -= state.bet; else state.stars -= state.bet;
+
+      const mults = [0, 0.5, 1.2, 1.6, 2.4, 3.8];
+      const mult = mults[Math.floor(Math.random() * mults.length)];
+      const win = Math.round(state.bet * mult);
+      if (state.cur === 'gold') state.gold += win; else state.stars += win;
+
+      document.getElementById('arenaVisual').textContent = `×${mult.toFixed(2)}`;
+      if (g.mode === 'grid') {
+        const box = document.getElementById('symbolsBox');
+        box.innerHTML = Array.from({ length: 9 }, () => `<div class="sym-cell">${SYMS[Math.floor(Math.random() * SYMS.length)]}</div>`).join('');
+      }
+      const sym = state.cur === 'gold' ? 'GOLD' : '⭐';
+      document.getElementById('gameLog').textContent = win > 0
+        ? `Выигрыш в «${g.name}»: +${win} ${sym}`
+        : `Раунд в «${g.name}» завершён без выигрыша.`;
+      renderBalances();
+    }
+
+    function openCase(title, price) {
+      if (state.gold < price) {
+        document.getElementById('caseResult').textContent = 'Не хватает GOLD для кейса.';
+        return;
+      }
+      state.gold -= price;
+      const prize = SYMS[Math.floor(Math.random() * SYMS.length)];
+      const bonus = price + Math.floor(Math.random() * 120);
+      state.gold += bonus;
+      document.getElementById('caseResult').textContent = `${prize} Кейс «${title}»: +${bonus} GOLD`;
+      renderBalances();
+    }
+
+    function claimTask(amount) {
+      state.gold += amount;
+      document.getElementById('taskMsg').textContent = `Начислено +${amount} GOLD.`;
+      renderBalances();
+    }
+
+    function sendToBot() {
+      const payload = JSON.stringify({ app: 'GoldDrop Xmas', gold: state.gold, stars: state.stars });
+      if (tg && tg.sendData) {
+        tg.sendData(payload);
+      } else {
+        alert('Данные для бота: ' + payload);
+      }
+    }
+
+    renderLive();
+    renderGames();
+    renderBalances();
   </script>
 </body>
 </html>
