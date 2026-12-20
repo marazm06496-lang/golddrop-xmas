@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>GoldDrop Xmas Miner</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    body { margin:0; font-family:system-ui,sans-serif; background:#0b0d14; color:#fff; text-align:center; padding:16px; }
+    .card { max-width:420px; margin:0 auto; background:#141927; border:1px solid #273049; border-radius:18px; padding:18px; }
+    .bal { display:flex; justify-content:space-between; background:#0e121d; padding:12px 14px; border-radius:12px; margin-bottom:16px; }
+    .core { width:160px; height:160px; margin:12px auto; border-radius:50%; background:radial-gradient(circle at 30% 30%, #ffe27a, #b8860b 65%, #3d2a00); display:flex; align-items:center; justify-content:center; font-size:48px; box-shadow:0 0 30px rgba(255,210,77,.25); }
+    .num { font-size:28px; font-weight:800; color:#ffd447; margin-top:10px; }
+    .rate { color:#9fb0d0; font-size:13px; margin-bottom:16px; }
+    .row { display:flex; gap:10px; }
+    button { flex:1; border:0; border-radius:12px; padding:13px; font-size:15px; font-weight:700; cursor:pointer; }
+    .claim { background:#ffd447; color:#111; }
+    .boost { background:#2358ff; color:#fff; }
+    .nav { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:16px; font-size:12px; color:#9fb0d0; }
+    .nav div { background:#0e121d; padding:8px 4px; border-radius:10px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="bal">
+      <div>⭐ Звёзды: <b id="stars">20</b></div>
+      <div>🪙 GOLD: <b id="gold">100</b></div>
+    </div>
+    <div class="core">🎄</div>
+    <div class="num" id="mined">0.0000</div>
+    <div class="rate">Скорость: <span id="rate">1.0</span> GOLD/сек</div>
+    <div class="row">
+      <button class="claim" onclick="claim()">Забрать</button>
+      <button class="boost" onclick="boost()">Буст (10 ⭐)</button>
+    </div>
+    <div class="nav">
+      <div onclick="sendAction('road')">🛣️ Дорога</div>
+      <div onclick="sendAction('rubup')">🎡 RubUp</div>
+      <div onclick="sendAction('gifts')">🎁 Подарки</div>
+      <div onclick="sendAction('market')">🏪 Рынок</div>
+    </div>
+  </div>
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.expand(); }
+    let stars = 20, gold = 100, mined = 0, rate = 1.0;
+    setInterval(() => {
+      mined += rate * 0.2;
+      document.getElementById('mined').textContent = mined.toFixed(4);
+    }, 200);
+    function render() {
+      document.getElementById('stars').textContent = stars;
+      document.getElementById('gold').textContent = gold;
+      document.getElementById('rate').textContent = rate.toFixed(1);
+    }
+    function claim() {
+      const add = Math.floor(mined);
+      if (add <= 0) return;
+      gold += add; mined -= add; render();
+      tg?.sendData(JSON.stringify({ type: 'claim', gold: add }));
+    }
+    function boost() {
+      if (stars < 10) return;
+      stars -= 10; rate += 0.5; render();
+      tg?.sendData(JSON.stringify({ type: 'boost', stars_spent: 10, rate }));
+    }
+    function sendAction(action) {
+      tg?.sendData(JSON.stringify({ type: 'nav', action }));
+    }
+  </script>
+</body>
+</html>
