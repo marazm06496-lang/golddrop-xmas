@@ -3,197 +3,301 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>GoldDrop</title>
+  <title>GoldDrop Xmas</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0f1117;
-      --card: #191d28;
-      --text: #f3f5f8;
-      --muted: #9aa3b2;
-      --accent: #f5b942;
-      --accent-dark: #c98d1a;
+      --bg1: #0b1d26;
+      --bg2: #190d14;
+      --card: rgba(18, 28, 38, 0.88);
+      --gold: #ffd166;
+      --red: #ff4d6d;
+      --ice: #8be9fd;
+      --text: #f7fbff;
+      --muted: #a9bfd0;
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
       margin: 0;
       min-height: 100vh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #1f2536 0%, var(--bg) 65%);
       color: var(--text);
+      background:
+        radial-gradient(circle at 20% 0%, #24485c 0%, transparent 45%),
+        radial-gradient(circle at 85% 15%, #5c1d32 0%, transparent 45%),
+        linear-gradient(160deg, var(--bg1), var(--bg2));
       display: flex;
-      align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 16px;
+      overflow-x: hidden;
+    }
+
+    .snow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(2px 2px at 10% 20%, rgba(255,255,255,.75), transparent),
+        radial-gradient(3px 3px at 40% 70%, rgba(255,255,255,.55), transparent),
+        radial-gradient(2px 2px at 75% 35%, rgba(255,255,255,.7), transparent),
+        radial-gradient(2.5px 2.5px at 90% 80%, rgba(255,255,255,.5), transparent);
+      animation: snowMove 12s linear infinite;
+    }
+
+    @keyframes snowMove {
+      from { transform: translateY(-20px); }
+      to { transform: translateY(20px); }
     }
 
     .app {
+      position: relative;
+      z-index: 1;
       width: 100%;
-      max-width: 420px;
+      max-width: 430px;
       background: var(--card);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 22px;
-      padding: 24px;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
-      text-align: center;
+      border: 1px solid rgba(255, 209, 102, 0.35);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
     }
 
-    .badge {
-      display: inline-block;
-      font-size: 12px;
-      color: var(--accent);
-      background: rgba(245, 185, 66, 0.14);
-      padding: 5px 12px;
-      border-radius: 999px;
+    .garland {
+      display: flex;
+      justify-content: space-around;
       margin-bottom: 12px;
     }
+    .bulb {
+      width: 10px;
+      height: 14px;
+      border-radius: 50%;
+      animation: blink 1.4s infinite alternate;
+    }
+    .bulb:nth-child(odd) { background: var(--red); box-shadow: 0 0 10px var(--red); }
+    .bulb:nth-child(even) { background: var(--gold); box-shadow: 0 0 10px var(--gold); animation-delay: .5s; }
+    @keyframes blink { from { opacity: .45; } to { opacity: 1; } }
 
-    h1 {
-      margin: 0 0 8px;
-      font-size: 28px;
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .title { font-size: 24px; font-weight: 800; margin: 0; color: var(--gold); }
+    .vip {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 77, 109, 0.22);
+      border: 1px solid rgba(255, 77, 109, 0.6);
+      color: #ff9eb0;
+      white-space: nowrap;
     }
 
-    .user {
-      color: var(--muted);
-      font-size: 14px;
-      margin-bottom: 20px;
-    }
+    .user { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
 
-    .balance-box {
-      background: rgba(0, 0, 0, 0.25);
+    .wallets {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .wallet {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 20px;
+      padding: 12px;
     }
+    .wallet small { color: var(--muted); display: block; font-size: 12px; }
+    .wallet strong { font-size: 22px; color: var(--gold); }
+    .wallet.gems strong { color: var(--ice); }
 
-    .balance-label {
-      font-size: 13px;
-      color: var(--muted);
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
     }
-
-    .balance {
-      font-size: 40px;
+    .tab {
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.05);
+      color: var(--text);
+      padding: 10px;
+      border-radius: 12px;
       font-weight: 700;
-      color: var(--accent);
-      margin-top: 4px;
+      cursor: pointer;
     }
+    .tab.active {
+      background: linear-gradient(135deg, var(--red), #b5173b);
+      border-color: transparent;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
 
     .btn {
       width: 100%;
       border: 0;
       border-radius: 14px;
-      padding: 15px 18px;
-      font-size: 17px;
-      font-weight: 700;
-      color: #16130b;
-      background: linear-gradient(180deg, var(--accent), var(--accent-dark));
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 800;
       cursor: pointer;
-      transition: transform 0.08s ease;
+      color: #1a1205;
+      background: linear-gradient(180deg, #ffe08a, var(--gold));
+      margin-bottom: 10px;
     }
+    .btn:active { transform: scale(.98); }
 
-    .btn:active {
-      transform: scale(0.97);
+    .swap-box {
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 10px;
     }
-
-    .sub-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .btn-secondary {
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text);
-      font-size: 14px;
+    .swap-box label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .swap-box input {
+      width: 100%;
       padding: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.08);
+      color: var(--text);
+      font-size: 16px;
     }
+    .rate { font-size: 12px; color: var(--ice); margin-bottom: 10px; text-align: center; }
 
     .status {
-      margin-top: 14px;
-      font-size: 12px;
-      color: var(--muted);
-      min-height: 18px;
+      min-height: 20px;
+      font-size: 13px;
+      color: #b8f2e6;
+      text-align: center;
+      margin-top: 6px;
     }
   </style>
 </head>
 <body>
+  <div class="snow"></div>
   <main class="app">
-    <div class="badge">XMAS EDITION</div>
-    <h1>GoldDrop</h1>
-    <div class="user" id="userLabel">Загрузка профиля...</div>
-
-    <div class="balance-box">
-      <div class="balance-label">Твой баланс</div>
-      <div class="balance" id="balance">0</div>
+    <div class="garland">
+      <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+      <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+      <span class="bulb"></span><span class="bulb"></span>
     </div>
 
-    <button class="btn" id="dropBtn">Сделать Drop (+10)</button>
-
-    <div class="sub-actions">
-      <button class="btn btn-secondary" id="saveBtn">Сохранить</button>
-      <button class="btn btn-secondary" id="resetBtn">Сброс</button>
+    <div class="top">
+      <h1 class="title">🎄 GoldDrop</h1>
+      <span class="vip" id="vipBadge">XMAS</span>
     </div>
+    <div class="user" id="userInfo">Подключение...</div>
+
+    <div class="wallets">
+      <div class="wallet">
+        <small>Золото</small>
+        <strong id="goldEl">0</strong>
+      </div>
+      <div class="wallet gems">
+        <small>Кристаллы</small>
+        <strong id="gemsEl">0</strong>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="drop">🎁 Дроп</button>
+      <button class="tab" data-tab="swap">🔄 Обменник</button>
+    </div>
+
+    <section class="panel active" id="panel-drop">
+      <button class="btn" id="dropBtn">Открыть новогодний дроп (+25)</button>
+      <button class="btn" id="infBtn" style="background: linear-gradient(180deg,#8be9fd,#38bdf8); display:none;">
+        ♾️ Пополнить бесконечный баланс
+      </button>
+    </section>
+
+    <section class="panel" id="panel-swap">
+      <div class="swap-box">
+        <label for="swapAmount">Сколько золота обменять</label>
+        <input id="swapAmount" type="number" min="10" step="10" value="100" />
+      </div>
+      <div class="rate">Курс: 100 Золота = 10 Кристаллов</div>
+      <button class="btn" id="swapBtn">Обменять на кристаллы</button>
+    </section>
 
     <div class="status" id="status"></div>
   </main>
 
   <script>
+    // Впиши сюда свой Telegram ID (число), чтобы включить бесконечный баланс
+    const OWNER_IDS = [];
+
     const tg = window.Telegram && window.Telegram.WebApp;
-    const STORAGE_KEY = "golddrop_xmas_balance_v1";
+    const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+    const userId = tgUser ? Number(tgUser.id) : 0;
+    const isOwner = OWNER_IDS.includes(userId);
 
-    const balanceEl = document.getElementById("balance");
-    const userLabelEl = document.getElementById("userLabel");
+    if (tg) { tg.ready(); tg.expand(); }
+
+    const KEY = `golddrop_v2_${userId || "guest"}`;
+    let state = JSON.parse(localStorage.getItem(KEY) || '{"gold":100,"gems":0}');
+    if (isOwner) {
+      state.gold = 999999999;
+      document.getElementById("vipBadge").textContent = "♾️ OWNER";
+      document.getElementById("infBtn").style.display = "block";
+    }
+
+    const goldEl = document.getElementById("goldEl");
+    const gemsEl = document.getElementById("gemsEl");
     const statusEl = document.getElementById("status");
+    const userInfo = document.getElementById("userInfo");
 
-    let balance = Number(localStorage.getItem(STORAGE_KEY) || 0);
-    balanceEl.textContent = balance;
+    userInfo.textContent = tgUser
+      ? `${tgUser.first_name || "Игрок"} (ID: ${userId})`
+      : "Гостевой режим (открой через Telegram)";
 
-    if (tg) {
-      tg.ready();
-      tg.expand();
-
-      const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
-      if (user) {
-        const name = [user.first_name, user.last_name].filter(Boolean).join(" ");
-        userLabelEl.textContent = user.username ? `${name} (@${user.username})` : name;
-      } else {
-        userLabelEl.textContent = "Открыто в Telegram";
-      }
-    } else {
-      userLabelEl.textContent = "Режим браузера";
+    function render() {
+      goldEl.textContent = isOwner ? "∞" : state.gold;
+      gemsEl.textContent = state.gems;
+      localStorage.setItem(KEY, JSON.stringify(state));
     }
+    render();
 
-    function setBalance(next) {
-      balance = Math.max(0, next);
-      balanceEl.textContent = balance;
-      localStorage.setItem(STORAGE_KEY, String(balance));
-    }
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`panel-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
 
     document.getElementById("dropBtn").addEventListener("click", () => {
-      setBalance(balance + 10);
-      statusEl.textContent = "Начислено +10";
-      if (tg && tg.HapticFeedback) {
-        tg.HapticFeedback.impactOccurred("medium");
-      }
+      if (!isOwner) state.gold += 25;
+      statusEl.textContent = isOwner ? "Баланс бесконечный (∞)" : "+25 золота получено!";
+      render();
     });
 
-    document.getElementById("saveBtn").addEventListener("click", () => {
-      localStorage.setItem(STORAGE_KEY, String(balance));
-      statusEl.textContent = "Прогресс сохранён локально";
-      if (tg && tg.sendData) {
-        tg.sendData(JSON.stringify({ action: "save_balance", balance }));
-      }
+    document.getElementById("infBtn").addEventListener("click", () => {
+      state.gold = 999999999;
+      statusEl.textContent = "Бесконечное золото активировано";
+      render();
     });
 
-    document.getElementById("resetBtn").addEventListener("click", () => {
-      setBalance(0);
-      statusEl.textContent = "Баланс сброшен";
+    document.getElementById("swapBtn").addEventListener("click", () => {
+      const amount = Math.max(0, Number(document.getElementById("swapAmount").value || 0));
+      if (amount < 100) {
+        statusEl.textContent = "Минимум для обмена — 100 золота";
+        return;
+      }
+      if (!isOwner && state.gold < amount) {
+        statusEl.textContent = "Не хватает золота";
+        return;
+      }
+      if (!isOwner) state.gold -= amount;
+      state.gems += Math.floor(amount / 100) * 10;
+      statusEl.textContent = `Обменяно ${amount} золота на кристаллы`;
+      render();
     });
   </script>
 </body>
