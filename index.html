@@ -3,18 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>GoldDrop Xmas</title>
+  <title>GoldDrop Xmas — Новогоднее лобби</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg1: #0b1d26;
-      --bg2: #190d14;
-      --card: rgba(18, 28, 38, 0.88);
+      --bg1: #071923;
+      --bg2: #1c0b14;
+      --card: rgba(13, 28, 39, 0.9);
       --gold: #ffd166;
       --red: #ff4d6d;
       --ice: #8be9fd;
-      --text: #f7fbff;
-      --muted: #a9bfd0;
+      --pine: #1b4332;
+      --green: #52b788;
+      --text: #f8fcff;
+      --muted: #b7d0e0;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -25,12 +27,13 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: var(--text);
       background:
-        radial-gradient(circle at 20% 0%, #24485c 0%, transparent 45%),
-        radial-gradient(circle at 85% 15%, #5c1d32 0%, transparent 45%),
-        linear-gradient(160deg, var(--bg1), var(--bg2));
+        radial-gradient(circle at 15% 0%, rgba(139, 233, 253, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 85% 12%, rgba(255, 77, 109, 0.28) 0%, transparent 45%),
+        radial-gradient(circle at 50% 100%, rgba(82, 183, 136, 0.18) 0%, transparent 55%),
+        linear-gradient(165deg, var(--bg1), var(--bg2));
       display: flex;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
       overflow-x: hidden;
     }
 
@@ -39,124 +42,217 @@
       inset: 0;
       pointer-events: none;
       background-image:
-        radial-gradient(2px 2px at 10% 20%, rgba(255,255,255,.75), transparent),
-        radial-gradient(3px 3px at 40% 70%, rgba(255,255,255,.55), transparent),
-        radial-gradient(2px 2px at 75% 35%, rgba(255,255,255,.7), transparent),
-        radial-gradient(2.5px 2.5px at 90% 80%, rgba(255,255,255,.5), transparent);
-      animation: snowMove 12s linear infinite;
+        radial-gradient(2.5px 2.5px at 8% 15%, rgba(255,255,255,.85), transparent),
+        radial-gradient(3px 3px at 28% 60%, rgba(255,255,255,.65), transparent),
+        radial-gradient(2px 2px at 52% 30%, rgba(255,255,255,.8), transparent),
+        radial-gradient(3.5px 3.5px at 74% 75%, rgba(255,255,255,.6), transparent),
+        radial-gradient(2px 2px at 92% 22%, rgba(255,255,255,.75), transparent);
+      animation: snowFall 10s linear infinite;
     }
-
-    @keyframes snowMove {
-      from { transform: translateY(-20px); }
-      to { transform: translateY(20px); }
+    @keyframes snowFall {
+      0% { transform: translateY(-24px); }
+      100% { transform: translateY(24px); }
     }
 
     .app {
       position: relative;
       z-index: 1;
       width: 100%;
-      max-width: 430px;
+      max-width: 445px;
       background: var(--card);
-      border: 1px solid rgba(255, 209, 102, 0.35);
-      border-radius: 24px;
-      padding: 20px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      border: 1.5px solid rgba(255, 209, 102, 0.45);
+      border-radius: 26px;
+      padding: 18px;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.6), inset 0 0 28px rgba(139, 233, 253, 0.08);
     }
 
     .garland {
       display: flex;
       justify-content: space-around;
+      align-items: center;
+      padding: 0 6px 10px;
+      border-bottom: 1px dashed rgba(255,255,255,.16);
       margin-bottom: 12px;
     }
     .bulb {
       width: 10px;
       height: 14px;
-      border-radius: 50%;
-      animation: blink 1.4s infinite alternate;
+      border-radius: 50% 50% 45% 45%;
+      animation: blink 1.3s infinite alternate;
     }
-    .bulb:nth-child(odd) { background: var(--red); box-shadow: 0 0 10px var(--red); }
-    .bulb:nth-child(even) { background: var(--gold); box-shadow: 0 0 10px var(--gold); animation-delay: .5s; }
-    @keyframes blink { from { opacity: .45; } to { opacity: 1; } }
+    .bulb:nth-child(3n+1) { background: var(--red); box-shadow: 0 0 12px var(--red); }
+    .bulb:nth-child(3n+2) { background: var(--gold); box-shadow: 0 0 12px var(--gold); animation-delay: .4s; }
+    .bulb:nth-child(3n)   { background: var(--ice); box-shadow: 0 0 12px var(--ice); animation-delay: .8s; }
+    @keyframes blink { from { opacity: .4; transform: scale(.92); } to { opacity: 1; transform: scale(1.08); } }
 
     .top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 8px;
     }
-    .title { font-size: 24px; font-weight: 800; margin: 0; color: var(--gold); }
+    .title { font-size: 22px; font-weight: 900; margin: 0; color: var(--gold); text-shadow: 0 0 14px rgba(255,209,102,.35); }
+    .badges { display: flex; gap: 6px; align-items: center; }
+    .online-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(82, 183, 136, 0.2);
+      border: 1px solid rgba(82, 183, 136, 0.65);
+      color: #b7f5d0;
+      white-space: nowrap;
+    }
     .vip {
       font-size: 11px;
-      padding: 4px 10px;
+      font-weight: 700;
+      padding: 4px 9px;
       border-radius: 999px;
-      background: rgba(255, 77, 109, 0.22);
-      border: 1px solid rgba(255, 77, 109, 0.6);
-      color: #ff9eb0;
+      background: rgba(255, 77, 109, 0.24);
+      border: 1px solid rgba(255, 77, 109, 0.65);
+      color: #ffb3c1;
       white-space: nowrap;
     }
 
-    .user { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+    .lobby-banner {
+      background: linear-gradient(135deg, rgba(27, 67, 50, 0.65), rgba(15, 52, 74, 0.72));
+      border: 1px solid rgba(139, 233, 253, 0.28);
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .lobby-banner .user { color: var(--muted); }
+    .lobby-banner .vibe { color: var(--gold); font-weight: 700; white-space: nowrap; }
 
     .wallets {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .wallet {
       background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 16px;
-      padding: 12px;
+      padding: 10px 12px;
     }
     .wallet small { color: var(--muted); display: block; font-size: 12px; }
-    .wallet strong { font-size: 22px; color: var(--gold); }
+    .wallet strong { font-size: 21px; color: var(--gold); }
     .wallet.gems strong { color: var(--ice); }
 
     .tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 14px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
     }
     .tab {
-      border: 1px solid rgba(255,255,255,.14);
-      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(139,233,253,.22);
+      background: rgba(255,255,255,.06);
       color: var(--text);
-      padding: 10px;
+      padding: 9px 4px;
       border-radius: 12px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
     .tab.active {
-      background: linear-gradient(135deg, var(--red), #b5173b);
-      border-color: transparent;
+      background: linear-gradient(135deg, var(--red), #9e1233);
+      border-color: rgba(255,209,102,.5);
+      box-shadow: 0 0 14px rgba(255,77,109,.35);
     }
 
     .panel { display: none; }
     .panel.active { display: block; }
 
+    .card {
+      background: rgba(4, 15, 24, 0.45);
+      border: 1px solid rgba(139, 233, 253, 0.18);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .card h3 { margin: 0; font-size: 16px; color: var(--gold); }
+    .room-tag {
+      font-size: 11px;
+      color: var(--ice);
+      background: rgba(139, 233, 253, 0.12);
+      border: 1px solid rgba(139, 233, 253, 0.28);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .card p { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+
+    .tree-stage {
+      background: radial-gradient(circle at 50% 25%, rgba(82,183,136,.32), rgba(7,25,35,.85));
+      border: 1px solid rgba(255,209,102,.28);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .tree-emoji { font-size: 56px; line-height: 1.1; filter: drop-shadow(0 0 14px rgba(255,209,102,.4)); }
+
     .btn {
       width: 100%;
       border: 0;
       border-radius: 14px;
-      padding: 14px;
-      font-size: 16px;
+      padding: 13px;
+      font-size: 15px;
       font-weight: 800;
       cursor: pointer;
       color: #1a1205;
-      background: linear-gradient(180deg, #ffe08a, var(--gold));
-      margin-bottom: 10px;
+      background: linear-gradient(180deg, #ffe599, var(--gold));
     }
     .btn:active { transform: scale(.98); }
 
-    .swap-box {
-      background: rgba(0, 0, 0, 0.25);
+    .arena {
+      position: relative;
+      height: 175px;
       border-radius: 16px;
-      padding: 14px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(139,233,253,.22), transparent 60%),
+        linear-gradient(180deg, #0b2538, #1b1126);
+      border: 1px solid rgba(139, 233, 253, 0.35);
+      overflow: hidden;
       margin-bottom: 10px;
     }
+    .gift {
+      position: absolute;
+      font-size: 32px;
+      cursor: pointer;
+      user-select: none;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,.45));
+      transition: transform .08s ease;
+    }
+    .gift:active { transform: scale(1.22); }
+
+    .roulette-display {
+      text-align: center;
+      font-size: 34px;
+      padding: 16px;
+      border-radius: 16px;
+      background:
+        linear-gradient(180deg, rgba(164, 22, 54, 0.35), rgba(10, 30, 44, 0.85));
+      border: 1px solid rgba(255,209,102,.35);
+      margin-bottom: 10px;
+      letter-spacing: 6px;
+    }
+
     .swap-box label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
     .swap-box input {
       width: 100%;
@@ -166,13 +262,14 @@
       background: rgba(255,255,255,.08);
       color: var(--text);
       font-size: 16px;
+      margin-bottom: 10px;
     }
     .rate { font-size: 12px; color: var(--ice); margin-bottom: 10px; text-align: center; }
 
     .status {
-      min-height: 20px;
+      min-height: 22px;
       font-size: 13px;
-      color: #b8f2e6;
+      color: #95f9c3;
       text-align: center;
       margin-top: 6px;
     }
@@ -184,14 +281,21 @@
     <div class="garland">
       <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
       <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
-      <span class="bulb"></span><span class="bulb"></span>
+      <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
     </div>
 
     <div class="top">
       <h1 class="title">🎄 GoldDrop</h1>
-      <span class="vip" id="vipBadge">XMAS</span>
+      <div class="badges">
+        <span class="online-pill" id="onlineBadge">👥 128 онлайн</span>
+        <span class="vip" id="vipBadge">XMAS</span>
+      </div>
     </div>
-    <div class="user" id="userInfo">Подключение...</div>
+
+    <div class="lobby-banner">
+      <div class="user" id="userInfo">Подключение к лобби...</div>
+      <div class="vibe">❄️ Winter Vibe</div>
+    </div>
 
     <div class="wallets">
       <div class="wallet">
@@ -205,42 +309,93 @@
     </div>
 
     <div class="tabs">
-      <button class="tab active" data-tab="drop">🎁 Дроп</button>
-      <button class="tab" data-tab="swap">🔄 Обменник</button>
+      <button class="tab active" data-tab="clicker">❄️ Кликер</button>
+      <button class="tab" data-tab="catch">🎁 Ловец</button>
+      <button class="tab" data-tab="spin">🎰 Рулетка</button>
+      <button class="tab" data-tab="swap">🔄 Обмен</button>
     </div>
 
-    <section class="panel active" id="panel-drop">
-      <button class="btn" id="dropBtn">Открыть новогодний дроп (+25)</button>
-      <button class="btn" id="infBtn" style="background: linear-gradient(180deg,#8be9fd,#38bdf8); display:none;">
-        ♾️ Пополнить бесконечный баланс
-      </button>
+    <!-- Игра 1: Кликер -->
+    <section class="panel active" id="panel-clicker">
+      <div class="card">
+        <div class="card-head">
+          <h3>Новогодний кликер</h3>
+          <span class="room-tag" id="roomClicker">👥 54 в зале</span>
+        </div>
+        <div class="tree-stage">
+          <div class="tree-emoji">🎄✨</div>
+          <p style="margin:6px 0 0">Украшай ёлку и собирай праздничное золото.</p>
+        </div>
+        <button class="btn" id="treeBtn">❄️ Кликнуть (+<span id="clickPower">10</span>)</button>
+      </div>
+      <div class="card">
+        <h3>Улучшение клика</h3>
+        <p>Стоимость: <strong id="upgradeCost">100</strong> золота</p>
+        <button class="btn" id="upgradeBtn" style="background:linear-gradient(180deg,#8be9fd,#38bdf8)">⚡ Прокачать (+10 к клику)</button>
+      </div>
     </section>
 
-    <section class="panel" id="panel-swap">
-      <div class="swap-box">
-        <label for="swapAmount">Сколько золота обменять</label>
-        <input id="swapAmount" type="number" min="10" step="10" value="100" />
+    <!-- Игра 2: Ловец подарков -->
+    <section class="panel" id="panel-catch">
+      <div class="card">
+        <div class="card-head">
+          <h3>Ловец подарков</h3>
+          <span class="room-tag" id="roomCatch">👥 41 в зале</span>
+        </div>
+        <p>Снегопад подарков: тапай по коробкам — каждая даёт +30 золота.</p>
+        <div class="arena" id="arena"></div>
+        <button class="btn" id="spawnBtn">Запустить снежную волну</button>
       </div>
-      <div class="rate">Курс: 100 Золота = 10 Кристаллов</div>
-      <button class="btn" id="swapBtn">Обменять на кристаллы</button>
     </section>
+
+    <!-- Игра 3: Рулетка -->
+    <section class="panel" id="panel-spin">
+      <div class="card">
+        <div class="card-head">
+          <h3>Рождественская рулетка</h3>
+          <span class="room-tag" id="roomSpin">👥 33 в зале</span>
+        </div>
+        <p>Ставка 50 золота. Три одинаковых символа — джекпот +250.</p>
+        <div class="roulette-display" id="reels">🎄 🔔 ⭐</div>
+        <button class="btn" id="spinBtn">Крутить (50 золота)</button>
+      </div>
+    </section>
+
+    <!-- Обменник -->
+    <section class="panel" id="panel-swap">
+      <div class="card swap-box">
+        <h3>Обменник</h3>
+        <label for="swapAmount">Сколько золота обменять</label>
+        <input id="swapAmount" type="number" min="100" step="100" value="100" />
+        <div class="rate">Курс: 100 Золота = 10 Кристаллов</div>
+        <button class="btn" id="swapBtn">Обменять на кристаллы</button>
+      </div>
+      <div class="card">
+        <h3>Обратный обмен</h3>
+        <p>10 кристаллов → 120 золота (праздничный бонус)</p>
+        <button class="btn" id="reverseSwapBtn" style="background:linear-gradient(180deg,#8be9fd,#38bdf8)">Обменять кристаллы на золото</button>
+      </div>
+    </section>
+
+    <button class="btn" id="infBtn" style="display:none;margin-top:6px;background:linear-gradient(180deg,#ff9eb0,#ff4d6d);color:#fff">
+      ♾️ Восстановить бесконечное золото
+    </button>
 
     <div class="status" id="status"></div>
   </main>
 
   <script>
-    // Впиши сюда свой Telegram ID (число), чтобы включить бесконечный баланс
+    // Впиши сюда свой Telegram ID (число), чтобы включить бесконечное золото
     const OWNER_IDS = [];
 
     const tg = window.Telegram && window.Telegram.WebApp;
     const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
     const userId = tgUser ? Number(tgUser.id) : 0;
     const isOwner = OWNER_IDS.includes(userId);
-
     if (tg) { tg.ready(); tg.expand(); }
 
-    const KEY = `golddrop_v2_${userId || "guest"}`;
-    let state = JSON.parse(localStorage.getItem(KEY) || '{"gold":100,"gems":0}');
+    const KEY = `golddrop_full_v2_${userId || "guest"}`;
+    let state = JSON.parse(localStorage.getItem(KEY) || '{"gold":200,"gems":0,"power":10,"upgradeCost":100}');
     if (isOwner) {
       state.gold = 999999999;
       document.getElementById("vipBadge").textContent = "♾️ OWNER";
@@ -249,20 +404,42 @@
 
     const goldEl = document.getElementById("goldEl");
     const gemsEl = document.getElementById("gemsEl");
+    const powerEl = document.getElementById("clickPower");
+    const costEl = document.getElementById("upgradeCost");
     const statusEl = document.getElementById("status");
     const userInfo = document.getElementById("userInfo");
 
     userInfo.textContent = tgUser
       ? `${tgUser.first_name || "Игрок"} (ID: ${userId})`
-      : "Гостевой режим (открой через Telegram)";
+      : "Гостевой режим";
 
-    function render() {
+    // Счётчик людей в лобби и по залам игр
+    let onlineBase = 128;
+    function updateOnline() {
+      const delta = Math.floor(Math.random() * 11) - 5;
+      const total = Math.max(24, onlineBase + delta);
+      const clicker = Math.max(8, Math.round(total * 0.42));
+      const catchRoom = Math.max(6, Math.round(total * 0.32));
+      const spin = Math.max(5, total - clicker - catchRoom);
+
+      document.getElementById("onlineBadge").textContent = `👥 ${total} онлайн`;
+      document.getElementById("roomClicker").textContent = `👥 ${clicker} в зале`;
+      document.getElementById("roomCatch").textContent = `👥 ${catchRoom} в зале`;
+      document.getElementById("roomSpin").textContent = `👥 ${spin} в зале`;
+    }
+    updateOnline();
+    setInterval(updateOnline, 6000);
+
+    function saveAndRender() {
       goldEl.textContent = isOwner ? "∞" : state.gold;
       gemsEl.textContent = state.gems;
+      powerEl.textContent = state.power;
+      costEl.textContent = state.upgradeCost;
       localStorage.setItem(KEY, JSON.stringify(state));
     }
-    render();
+    saveAndRender();
 
+    // Вкладки
     document.querySelectorAll(".tab").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
@@ -272,18 +449,72 @@
       });
     });
 
-    document.getElementById("dropBtn").addEventListener("click", () => {
-      if (!isOwner) state.gold += 25;
-      statusEl.textContent = isOwner ? "Баланс бесконечный (∞)" : "+25 золота получено!";
-      render();
+    // Кликер
+    document.getElementById("treeBtn").addEventListener("click", () => {
+      if (!isOwner) state.gold += state.power;
+      statusEl.textContent = isOwner ? "OWNER: золото бесконечно" : `+${state.power} золота`;
+      saveAndRender();
     });
 
-    document.getElementById("infBtn").addEventListener("click", () => {
-      state.gold = 999999999;
-      statusEl.textContent = "Бесконечное золото активировано";
-      render();
+    document.getElementById("upgradeBtn").addEventListener("click", () => {
+      if (!isOwner && state.gold < state.upgradeCost) {
+        statusEl.textContent = "Не хватает золота для улучшения";
+        return;
+      }
+      if (!isOwner) state.gold -= state.upgradeCost;
+      state.power += 10;
+      state.upgradeCost = Math.round(state.upgradeCost * 1.5);
+      statusEl.textContent = "Клик прокачан!";
+      saveAndRender();
     });
 
+    // Ловец подарков
+    const arena = document.getElementById("arena");
+    function spawnGifts() {
+      arena.innerHTML = "";
+      const icons = ["🎁", "🧸", "❄️", "🪙"];
+      for (let i = 0; i < 6; i++) {
+        const el = document.createElement("div");
+        el.className = "gift";
+        el.textContent = icons[i % icons.length];
+        el.style.left = `${Math.random() * 78}%`;
+        el.style.top = `${Math.random() * 68}%`;
+        el.addEventListener("click", () => {
+          if (!isOwner) state.gold += 30;
+          statusEl.textContent = "Поймал подарок! +30 золота";
+          el.remove();
+          saveAndRender();
+        });
+        arena.appendChild(el);
+      }
+    }
+    document.getElementById("spawnBtn").addEventListener("click", spawnGifts);
+    spawnGifts();
+
+    // Рулетка
+    const symbols = ["🎄", "🔔", "⭐", "💎"];
+    document.getElementById("spinBtn").addEventListener("click", () => {
+      const bet = 50;
+      if (!isOwner && state.gold < bet) {
+        statusEl.textContent = "Нужно минимум 50 золота";
+        return;
+      }
+      if (!isOwner) state.gold -= bet;
+      const r = [0, 1, 2].map(() => symbols[Math.floor(Math.random() * symbols.length)]);
+      document.getElementById("reels").textContent = r.join(" ");
+      if (r[0] === r[1] && r[1] === r[2]) {
+        if (!isOwner) state.gold += 250;
+        statusEl.textContent = "ДЖЕКПОТ! +250 золота";
+      } else if (r[0] === r[1] || r[1] === r[2] || r[0] === r[2]) {
+        if (!isOwner) state.gold += 75;
+        statusEl.textContent = "Пара! +75 золота";
+      } else {
+        statusEl.textContent = "Мимо, попробуй ещё раз";
+      }
+      saveAndRender();
+    });
+
+    // Обменник
     document.getElementById("swapBtn").addEventListener("click", () => {
       const amount = Math.max(0, Number(document.getElementById("swapAmount").value || 0));
       if (amount < 100) {
@@ -294,10 +525,28 @@
         statusEl.textContent = "Не хватает золота";
         return;
       }
+      const gemsGain = Math.floor(amount / 100) * 10;
       if (!isOwner) state.gold -= amount;
-      state.gems += Math.floor(amount / 100) * 10;
-      statusEl.textContent = `Обменяно ${amount} золота на кристаллы`;
-      render();
+      state.gems += gemsGain;
+      statusEl.textContent = `Обменяно ${amount} золота → +${gemsGain} кристаллов`;
+      saveAndRender();
+    });
+
+    document.getElementById("reverseSwapBtn").addEventListener("click", () => {
+      if (state.gems < 10) {
+        statusEl.textContent = "Нужно минимум 10 кристаллов";
+        return;
+      }
+      state.gems -= 10;
+      if (!isOwner) state.gold += 120;
+      statusEl.textContent = "Обменяно 10 кристаллов → +120 золота";
+      saveAndRender();
+    });
+
+    document.getElementById("infBtn").addEventListener("click", () => {
+      state.gold = 999999999;
+      statusEl.textContent = "Бесконечное золото восстановлено";
+      saveAndRender();
     });
   </script>
 </body>
